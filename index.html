@@ -8,25 +8,28 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Les jeux de Noël</title>
 <link rel="icon" href="icon.svg">
-<link rel="stylesheet" href="style.css?v=9">
+<link rel="stylesheet" href="style.css?v=10">
 </head>
 <body class="host">
 <button id="quit" type="button" hidden>Quitter</button>
-<main id="home" hidden>
-  <h1>Les jeux de Noël</h1>
-  <div id="games"></div>
-  <p id="hcount"></p>
-  <p class="narrow"><a href="j/">Je joue sur ce téléphone</a></p>
-</main>
-
-<main id="lobby" class="screen" hidden>
+<main id="home" class="screen" hidden>
   <section class="join">
-    <h1 id="gtitle"></h1>
+    <h1>Les jeux de Noël</h1>
     <div id="qr" role="img" aria-label="QR code pour rejoindre la partie"></div>
-    <div class="tagline"><p class="scan">Scannez avec l’appareil photo du téléphone</p>
+    <div class="tagline"><p class="scan">Scannez une seule fois, pour tous les jeux</p>
     <p class="link">ou allez sur <b id="link"></b></p></div>
+    <p class="credits"><a href="credits.html">Crédits photos</a></p>
     <p class="narrow"><a href="j/">Je joue sur ce téléphone</a></p>
   </section>
+  <section class="side">
+    <h2 id="hcount">En attente des joueurs…</h2>
+    <ul id="hplayers"></ul>
+    <div id="games"></div>
+  </section>
+</main>
+
+<main id="lobby" hidden>
+  <h1 id="gtitle"></h1>
   <section class="side">
     <h2 id="count">En attente des joueurs…</h2>
     <ul id="players"></ul>
@@ -40,7 +43,7 @@
 </main>
 
 <main id="game" class="screen" hidden>
-  <div id="pic" aria-hidden="true"></div>
+  <div id="pic"></div>
   <div id="duel"></div>
   <div class="disc">
     <canvas id="map" role="img" aria-label="Carte centrée sur la ville de départ"></canvas>
@@ -71,13 +74,14 @@
 <script src="lib/d3-geo.min.js"></script>
 <script src="lib/topojson-client.min.js"></script>
 <script src="lib/qrcode.js"></script>
-<script src="decor.js?v=9"></script>
-<script src="common.js?v=9"></script>
+<script src="decor.js?v=10"></script>
+<script src="common.js?v=10"></script>
 <script>const GAMES = {};</script>
-<script src="cities.js?v=9"></script>
-<script src="jeux/boussole.js?v=9"></script>
-<script src="jeux/prix.js?v=9"></script>
-<script src="jeux/plusmoins.js?v=9"></script>
-<script src="host.js?v=9"></script>
+<script src="cities.js?v=10"></script>
+<script src="jeux/boussole.js?v=10"></script>
+<script src="jeux/photos/credits.js?v=10"></script>
+<script src="jeux/prix.js?v=10"></script>
+<script src="jeux/plusmoins.js?v=10"></script>
+<script src="host.js?v=10"></script>
 </body>
 </html>

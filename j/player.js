@@ -71,7 +71,7 @@ function submit(v) {
   ans = { gid: S.gid, n: S.n, ...(S.game === 'boussole' ? { deg, km: km() } : { v: v ?? km() }) };
   message('Envoi…', ''); navigator.vibrate?.(60); hello(); lastHello = Date.now();
 }
-const km = () => typed ? Number(typed) : null;
+const km = () => typed ? Number(typed.replace(',', '.')) : null;
 
 // ---------- Boussole ----------
 function setDeg(d) {
@@ -87,14 +87,23 @@ dial.onkeydown = e => { const s = { ArrowRight: 5, ArrowUp: 5, ArrowLeft: -5, Ar
 
 // ---------- Pavé numérique ----------
 function setKm(s) {
-  typed = s.replace(/^0+/, '').slice(0, S?.game === 'prix' ? 6 : 5);
-  if (S?.game !== 'prix' && Number(typed) > 20000) typed = '20000';
-  $('km').textContent = `${typed ? fmt(typed) : '?'} ${S?.game === 'prix' ? S.q.unit : 'km'}`;
+  const prix = S?.game === 'prix';
+  if (prix) {
+    // Un prix : six chiffres au plus, puis deux après la virgule.
+    let [a, ...rest] = s.split(',');
+    a = a.replace(/^0+(?=\d)/, '').slice(0, 6);
+    typed = rest.length ? (a || '0') + ',' + rest.join('').slice(0, 2) : a;
+  } else {
+    typed = s.replace(/\D|^0+/g, '').slice(0, 5);
+    if (Number(typed) > 20000) typed = '20000';
+  }
+  const [a, b] = typed.split(',');
+  $('km').textContent = `${typed ? fmt(a) + (b != null ? ',' + b : '') : '?'} ${prix ? S.q.unit : 'km'}`;
   $('km').classList.toggle('empty', !typed);
 }
 function press(k) { setKm(k === 'x' ? typed.slice(0, -1) : typed + k); navigator.vibrate?.(12); }
 $('pad').onclick = e => { const k = e.target.dataset?.k; if (k) press(k); };
-addEventListener('keydown', e => { if ($('play').hidden || S.game === 'plusmoins') return; if (/^\d$/.test(e.key)) press(e.key); else if (e.key === 'Backspace') press('x'); });
+addEventListener('keydown', e => { if ($('play').hidden || S.game === 'plusmoins') return; if (/^\d$/.test(e.key)) press(e.key); else if (e.key === ',' || e.key === '.') press(','); else if (e.key === 'Backspace') press('x'); });
 $('choice').onclick = e => { const v = e.target.dataset?.v; if (v) submit(v); };
 $('ok').onclick = () => {
   if (km() == null) { $('km').textContent = 'Combien\u00a0?'; $('km').classList.remove('shake'); void $('km').offsetWidth; $('km').classList.add('shake'); return; }

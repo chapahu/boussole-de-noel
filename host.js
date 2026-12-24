@@ -103,11 +103,16 @@ setInterval(() => {
 // ---------- Affichage ----------
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 function show(id) { ['home', 'lobby', 'game', 'final'].forEach(s => { $(s).hidden = s !== id; }); $('quit').hidden = id === 'home'; resetQuit(); }
-function renderHome() { const n = list().length; $('hcount').textContent = n ? `${plural(n, 'joueur')} ${n > 1 ? 'déjà connectés' : 'déjà connecté'}` : 'Choisissez un jeu, le QR code s’affichera ensuite.'; }
+function chips(id) { $(id).replaceChildren(...list().map(p => { const li = el('li', '', p.name); li.style.setProperty('--c', p.color); return li; })); }
+function renderHome() {
+  const n = list().length;
+  $('hcount').textContent = n ? `${plural(n, 'joueur')} ${n > 1 ? 'connectés' : 'connecté'}` : 'En attente des joueurs…';
+  chips('hplayers');
+}
 function renderLobby() {
   const n = list().length;
   $('count').textContent = n ? plural(n, 'joueur') : 'En attente des joueurs…';
-  $('players').replaceChildren(...list().map(p => { const li = el('li', '', p.name); li.style.setProperty('--c', p.color); return li; }));
+  chips('players');
   $('start').disabled = !n;
   $('gtitle').textContent = rules().title; $('hint').textContent = rules().hint;
   if ($('rules').dataset.game !== G.game) { $('rules').dataset.game = G.game; $('rules').replaceChildren(...rules().rules.map(t => el('li', '', t))); }
@@ -145,6 +150,7 @@ function render(animate) {
   show('game');
   const r = cur(), asking = G.phase === 'question';
   $('round').textContent = `Manche ${G.n + 1} sur ${G.total}`;
+  $('game').classList.toggle('asking', asking);
   $('game').dataset.game = G.game; $('question').className = '';
   $('asking').hidden = !asking; $('results').hidden = asking; $('next').hidden = asking;
   if (asking) renderAnswered();

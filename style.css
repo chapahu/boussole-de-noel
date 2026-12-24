@@ -29,7 +29,6 @@ button:disabled{background:#8a4552;color:var(--soft);cursor:default}
 .narrow{display:none}
 .side{display:flex;flex-direction:column;gap:1.9vh;min-width:0;background:var(--panel);border-radius:24px;padding:3.4vh 1.6em}
 .side h2{font-size:clamp(28px,2.8vw,56px);font-weight:800}
-#players{display:flex;flex-wrap:wrap;gap:.5em}
 #players li{background:var(--c);color:var(--deep);font-weight:800;font-size:1.2em;padding:.25em .8em;border-radius:99px}
 .rules{counter-reset:r;display:grid;gap:.6em;border-top:1px solid var(--line);padding-top:2.2vh}
 .rules li{counter-increment:r;display:grid;grid-template-columns:2.3em 1fr;line-height:1.35;align-items:start}
@@ -111,19 +110,24 @@ select{background:var(--deep);border:2px solid var(--line);border-radius:12px;pa
 #dial:focus-visible .glass{stroke:#17704a;stroke-width:4}
 
 /* Accueil et bouton Quitter */
-#home{min-height:100vh;display:grid;align-content:center;justify-items:center;gap:5vh;padding:6vh 5vw;text-align:center}
-#home h1{font-size:clamp(40px,6vw,120px)}
-#games{display:grid;grid-template-columns:repeat(3,1fr);gap:2vw;width:100%;max-width:1700px}
-#games button{display:grid;gap:.7em;align-content:center;min-height:34vh;padding:1.4em 1.2em;border-radius:24px}
+#players,#hplayers{display:flex;flex-wrap:wrap;gap:.5em;max-height:24vh;overflow:auto}
+#hplayers li{background:var(--c);color:var(--deep);font-weight:800;font-size:1.05em;padding:.2em .7em;border-radius:99px}
+#games{display:grid;gap:1.6vh;margin-top:.6vh}
+#games button{display:grid;gap:.3em;text-align:left;padding:1.9vh 1.2em;border-radius:20px}
 #games button:nth-child(2){background:var(--gold);color:var(--deep)}#games button:nth-child(2):hover{background:#f7dc9a}
 #games button:nth-child(3){background:var(--ink);color:var(--panel)}#games button:nth-child(3):hover{background:#fff}
-#games b{font-size:1.85em;line-height:1.1;text-wrap:balance}#games span{font-size:1.1em;font-weight:600;text-wrap:balance}
-#hcount{color:var(--soft);font-size:1.15em}
+#games b{font-size:1.6em;line-height:1.1}#games span{font-size:1.05em;font-weight:600}
+#lobby{min-height:100vh;display:grid;align-content:center;justify-items:center;gap:4vh;padding:9vh 5vw 5vh}
+#lobby h1{font-size:clamp(40px,5.4vw,104px);text-align:center}
+#lobby .side{width:min(100%,38em);font-size:1.15em}
 #quit{position:fixed;top:14px;right:18px;z-index:5;background:var(--deep);font-size:.9em;padding:.5em 1.1em;border-radius:12px}
 #quit:hover{background:var(--line)}
 
 /* Le Juste Prix */
-#pic{display:none;place-items:center;font-size:min(26vw,48vh);line-height:1.2;aspect-ratio:1;width:min(76vh,46vw);margin:auto;background:var(--ink);border-radius:24px}
+#pic{display:none;width:min(78vh,48vw);aspect-ratio:1;margin:auto;border-radius:24px;overflow:hidden;background:#fff;position:relative}
+#pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#pic .back{object-fit:cover;filter:blur(24px) brightness(.8);transform:scale(1.15)}
+#pic small{position:absolute;right:0;bottom:0;max-width:100%;background:rgba(61,6,16,.72);color:#fff;font-size:11px;padding:2px 8px;border-radius:8px 0 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #game[data-game=prix] #pic{display:grid}#game:not([data-game=boussole]) .disc{display:none}
 #question .info{font-size:1.25em;font-weight:600;color:var(--soft)}
 #question .unit{justify-self:start;background:var(--gold);color:var(--deep);font-weight:800;font-size:1.2em;padding:.3em .8em;border-radius:12px}
@@ -136,7 +140,7 @@ select{background:var(--deep);border:2px solid var(--line);border-radius:12px;pa
 .duo{display:grid;gap:.5em;align-content:center;justify-items:center;text-align:center;min-height:33vh;padding:1em;border-radius:24px}
 .duo b{font-size:clamp(28px,3.1vw,64px);line-height:1.1;text-wrap:balance}.duo span{font-size:clamp(24px,2.4vw,48px);font-weight:700}
 .known{background:var(--green)}.guess{background:var(--gold);color:var(--deep)}
-@media(max-width:760px){#games{grid-template-columns:1fr}#games button{min-height:0}#pic{width:80vw;font-size:44vw}}
+@media(max-width:760px){#pic{width:80vw}}
 
 /* Téléphone : une présentation par jeu */
 #choice{display:none}
@@ -150,3 +154,14 @@ select{background:var(--deep);border:2px solid var(--line);border-radius:12px;pa
 #play[data-game=plusmoins] #choice{display:grid;gap:14px;flex:1;width:100%;min-height:0;margin-top:8px}
 #choice button{font-size:48px}#choice button+button{background:var(--gold);color:var(--deep)}
 #final .go button{font-size:1.1em;white-space:nowrap}
+/* Touche virgule : seulement pour les prix */
+#pad [data-k=","]{display:none}#play[data-game=prix] #pad [data-k=","]{display:block;font-size:40px}
+.credits a{color:var(--soft);font-size:.8em}
+/* Plus ou Moins : la question passe avant tout le reste */
+#game[data-game=plusmoins].asking{grid-template-columns:1fr;align-content:center;gap:4vh;padding-top:8vh}
+#game[data-game=plusmoins].asking .side{order:-1;background:none;padding:0;text-align:center;align-items:center;gap:2.5vh}
+#game[data-game=plusmoins].asking #question h2{font-size:clamp(44px,min(7vw,12.5vh),170px);line-height:1.08;text-wrap:balance}
+#game[data-game=plusmoins].asking #duel{grid-template-columns:1fr 1fr;gap:2vw}
+#game[data-game=plusmoins].asking .duo{min-height:22vh}
+#game[data-game=plusmoins]:not(.asking) #question h2{font-size:clamp(30px,2.9vw,60px)}
+#play[data-game=plusmoins] #q b{font-size:30px}
