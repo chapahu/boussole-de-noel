@@ -2,7 +2,7 @@
 // ainsi la partie continue si l'un d'eux tombe. Tous les messages sont idempotents.
 const RELAYS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
 const ROOT = 'boussole-de-noel-v1/';
-const ROUND_SECONDS = 20;
+const ROUND_SECONDS = 45;
 const $ = id => document.getElementById(id);
 const fmt = n => Math.round(n).toLocaleString('fr-FR').replace(/\s/g, '\u00a0');
 const plural = (n, w) => `${fmt(n)}\u00a0${w}${n > 1 ? 's' : ''}`;
