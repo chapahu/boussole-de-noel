@@ -140,3 +140,4 @@ select{background:var(--deep);border:2px solid var(--line);border-radius:12px;pa
 #big{font-size:44px;font-weight:800;line-height:1.1;color:var(--gold);margin:10px 0 12px;overflow-wrap:anywhere}
 #small{font-size:24px;line-height:1.35;font-weight:600;text-wrap:balance}
 @media(prefers-reduced-motion:reduce){*,*::before{animation:none!important}.ride{transform:translate(60vw,0)}}
+#question.compact .place b.long{font-size:1.55em}
