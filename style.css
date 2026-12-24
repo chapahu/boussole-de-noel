@@ -165,3 +165,4 @@ select{background:var(--deep);border:2px solid var(--line);border-radius:12px;pa
 #game[data-game=plusmoins].asking .duo{min-height:22vh}
 #game[data-game=plusmoins]:not(.asking) #question h2{font-size:clamp(30px,2.9vw,60px)}
 #play[data-game=plusmoins] #q b{font-size:30px}
+#clear{align-self:center;background:none;color:var(--soft);font-size:.9em;font-weight:600;text-decoration:underline;padding:.4em 1em}#clear:hover{color:var(--ink)}

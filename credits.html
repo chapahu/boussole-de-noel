@@ -2,7 +2,7 @@
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Crédits photos</title>
 <style>body{font:18px/1.5 system-ui,sans-serif;background:#8f1a2b;color:#fffaf0;max-width:46em;margin:auto;padding:2em 1.2em}a{color:#f2cf7e}li{margin:.5em 0;overflow-wrap:anywhere}</style></head>
 <body><h1>Crédits photos</h1><p>Photos du Juste Prix de Noël, trouvées sur Wikimedia Commons. Seule leur taille a été réduite.</p><ul id="l"></ul><p><a href="./">Retour aux jeux</a></p>
-<script src="jeux/photos/credits.js?v=11"></script><script>
+<script src="jeux/photos/credits.js?v=12"></script><script>
 for (const [by, lic, page, url, title] of Object.values(CREDITS)) {
   const li = document.createElement('li'), a = document.createElement('a'), b = url ? document.createElement('a') : document.createElement('span');
   a.href = page; a.textContent = title; if (url) b.href = url; b.textContent = lic; li.append(a, ', ' + by + ', ', b); document.getElementById('l').append(li);

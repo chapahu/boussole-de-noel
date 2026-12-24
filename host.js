@@ -175,6 +175,16 @@ $('other').onclick = goHome;
 for (const [id, g] of Object.entries(GAMES)) {
   const b = el('button'); b.append(el('b', '', g.title), el('span', '', g.tagline)); b.onclick = () => choose(id); $('games').append(b);
 }
+// Remise à zéro : joueurs, points et questions déjà jouées. Les téléphones ouverts reviennent tout seuls.
+let sure = 0;
+function resetClear() { clearTimeout(sure); sure = 0; $('clear').textContent = 'Tout remettre à zéro'; }
+$('clear').onclick = () => {
+  if (!sure) { $('clear').textContent = 'Appuyez encore pour confirmer'; sure = setTimeout(resetClear, 4000); return; }
+  resetClear();
+  G.players = {}; G.used = {}; G.total = 8; $('rounds').value = '8';
+  goHome();
+  $('clear').textContent = 'C’est remis à zéro'; sure = setTimeout(resetClear, 2500);
+};
 // Pendant une partie, « Quitter » demande un second clic pour éviter les erreurs.
 let armed = 0;
 function resetQuit() { clearTimeout(armed); armed = 0; $('quit').textContent = 'Quitter'; }
