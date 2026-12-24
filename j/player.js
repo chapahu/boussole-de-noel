@@ -39,20 +39,20 @@ function render() {
       scrollTo(0, 0);
     }
     deadline = Math.min(deadline, Date.now() + S.left);
-    if (S.got.includes(me.id)) return message('C’est validé\u00a0!', 'Regardez l’écran.', '🎁');
+    if (S.got.includes(me.id)) return message('C’est validé\u00a0!', 'Regardez l’écran.');
     if (ans) return message('Envoi…', '');
-    if (deadline <= Date.now()) return message('Temps écoulé', 'Regardez l’écran.', '⏰');
+    if (deadline <= Date.now()) return message('Temps écoulé', 'Regardez l’écran.');
     $('wait').hidden = true; $('play').hidden = false;
     return;
   }
-  if (S.phase === 'lobby') return message(`Bienvenue ${me.name}\u00a0!`, S.in.includes(me.id) ? 'La partie va bientôt commencer.' : 'Connexion…', S.av?.[me.id]);
+  if (S.phase === 'lobby') return message(`Bienvenue ${me.name}\u00a0!`, S.in.includes(me.id) ? 'La partie va bientôt commencer.' : 'Connexion…');
   const r = S.res?.[me.id];
   if (!r) return message('Bienvenue !', 'Vous jouez dès la prochaine manche.');
   const spot = `Place ${r[2]} sur ${S.in.length}`;
-  if (S.phase === 'reveal') message('+' + plural(r[0], 'point'), `${spot}, avec ${plural(r[1], 'point')} au total.`, r[2] === 1 ? '🌟' : S.av?.[me.id]);
-  else message(r[2] === 1 ? 'Gagné\u00a0!' : spot, `${plural(r[1], 'point')}. Merci d’avoir joué\u00a0!`, r[2] === 1 ? '🏆' : S.av?.[me.id]);
+  if (S.phase === 'reveal') message('+' + plural(r[0], 'point'), `${spot}, avec ${plural(r[1], 'point')} au total.`);
+  else message(r[2] === 1 ? 'Gagné\u00a0!' : spot, `${plural(r[1], 'point')}. Merci d’avoir joué\u00a0!`);
 }
-function message(a, b, pic = '⛄') { $('pic').textContent = pic; $('play').hidden = true; $('wait').hidden = false; $('big').textContent = a; $('small').textContent = b; }
+function message(a, b) { $('play').hidden = true; $('wait').hidden = false; $('big').textContent = a; $('small').textContent = b; }
 
 function tick() {
   const now = Date.now();
@@ -61,7 +61,7 @@ function tick() {
   if (S?.phase === 'question' && !$('play').hidden) {
     const sec = Math.max(0, Math.ceil((deadline - now) / 1000));
     $('t').textContent = sec; $('t').classList.toggle('hurry', sec <= 5);
-    if (now >= deadline) { if (touched || km() != null) submit(); else message('Temps écoulé', 'Regardez l’écran.', '⏰'); }
+    if (now >= deadline) { if (touched || km() != null) submit(); else message('Temps écoulé', 'Regardez l’écran.'); }
   }
 }
 function submit() {

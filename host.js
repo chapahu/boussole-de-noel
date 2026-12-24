@@ -1,7 +1,5 @@
 const EARTH = 6371, RAD = Math.PI / 180, START_KM = 800;
 const COLORS = ['#ff6b5e', '#ffc94d', '#6fd3ff', '#b6e86a', '#ff9de0', '#c5a6ff', '#ff9f45', '#5fe3c0', '#f4f1e6', '#8fb3ff', '#e0c08a', '#ff7fa5'];
-const FACES = ['🎅', '🦌', '⛄', '🎄', '🐧', '🍪', '🔔', '🧦', '🎁', '🦉', '🐻', '🍫', '🦊', '🍊', '🐑', '🕯️'];
-const sleigh = new Image(); sleigh.src = 'sleigh.svg';
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // ---------- État (conservé si on recharge la page) ----------
@@ -61,7 +59,6 @@ function broadcast() {
   }
   if (G.phase === 'reveal' || G.phase === 'final') m.res = Object.fromEntries(list().map(p => [p.id, [p.last, p.pts, p.rank]]));
   m.in = list().map(p => p.id);
-  m.av = Object.fromEntries(list().map(p => [p.id, p.av]));
   send(base + '/h', m);
 }
 function onPlayer(m) {
@@ -72,7 +69,7 @@ function onPlayer(m) {
   let p = G.players[m.id], changed = false;
   if (!p) {
     if (list().length >= 30) return;
-    p = G.players[m.id] = { id: m.id, name, pts: 0, last: 0, rank: 0, color: COLORS[list().length % COLORS.length], av: FACES[list().length % FACES.length] };
+    p = G.players[m.id] = { id: m.id, name, pts: 0, last: 0, rank: 0, color: COLORS[list().length % COLORS.length] };
     changed = true;
   } else if (p.name !== name) { p.name = name; changed = true; }
   const a = m.ans;
@@ -128,7 +125,7 @@ function show(id) { ['lobby', 'game', 'final'].forEach(s => { $(s).hidden = s !=
 function renderLobby() {
   const n = list().length;
   $('count').textContent = n ? plural(n, 'joueur') : 'En attente des joueurs…';
-  $('players').replaceChildren(...list().map(p => { const li = el('li', '', `${p.av} ${p.name}`); li.style.setProperty('--c', p.color); return li; }));
+  $('players').replaceChildren(...list().map(p => { const li = el('li', '', p.name); li.style.setProperty('--c', p.color); return li; }));
   $('start').disabled = !n;
 }
 function renderAnswered() {
@@ -137,7 +134,7 @@ function renderAnswered() {
 function row(p, withGuess) {
   const li = el('li'); li.style.setProperty('--c', p.color);
   li.style.setProperty('--i', p.rank);
-  li.append(el('span', 'rank', p.rank), el('span', 'face', p.av));
+  li.append(el('span', 'rank', p.rank));
   const who = el('span', 'who'); who.append(el('b', '', p.name));
   if (withGuess) {
     const a = cur().answers[p.id];
@@ -158,7 +155,7 @@ function render(animate) {
     $('wpts').textContent = plural(w[0]?.pts || 0, 'point');
     $('fboard').replaceChildren(...r.map(p => row(p)));
     $('fboard').classList.toggle('many', r.length > 8);
-    confetti(); return;
+    return;
   }
   show('game');
   const r = cur(), asking = G.phase === 'question';
@@ -239,7 +236,7 @@ function draw(view, world, progress, truth = 1) {
       dot(x, y, 7, p.color);
       if (progress === 1) {
         const near = truth && y > goal[1] && y - goal[1] < fs * 4 && Math.abs(x - goal[0]) < fs * 9;
-        tag(x, near ? Math.max(y + fs * 1.4, goal[1] + fs * 3.7) : y - fs * 1.3, `${p.av} ${p.name}`, '#0d2b2a', p.color);
+        tag(x, near ? Math.max(y + fs * 1.4, goal[1] + fs * 3.7) : y - fs * 1.3, p.name, '#0d2b2a', p.color);
       }
     }
     if (done) { dot(...goal, 13, '#ffd76a'); tag(goal[0], goal[1] + fs * 1.9, `Arrivée : ${r.to.name}`, '#ffd76a', '#3d0610', true); }
@@ -257,19 +254,17 @@ function showMap(animate) {
   if (G.phase === 'question') { draw(start, fine, null); return; }
   const end = endView(r), detail = end.hw < 1 ? fine : coarse, last = () => draw(end, detail, 1);
   if (!animate || calm) return last();
-  // Le traîneau du Père Noël apporte la bonne réponse.
+  // Le trajet se dessine jusqu'à la bonne réponse.
   const fly = () => {
     const pos = draw(end, detail, 1, 0); if (!pos) return;
     const back = document.createElement('canvas'); back.width = cv.width; back.height = cv.height; back.getContext('2d').drawImage(cv, 0, 0);
-    const { w } = box(), dpr = cv.width / w, [x0, y0] = pos.from, dx = pos.to[0] - x0, dy = pos.to[1] - y0, sw = w * .24, s0 = performance.now();
+    const { w } = box(), dpr = cv.width / w, [x0, y0] = pos.from, dx = pos.to[0] - x0, dy = pos.to[1] - y0, s0 = performance.now();
     const go = t => {
-      const u = Math.min(1, Math.max(0, (t - s0) / 1900)), e = u * u * (3 - 2 * u), x = x0 + dx * e, y = y0 + dy * e;
+      const u = Math.min(1, Math.max(0, (t - s0) / 1100)), e = u * u * (3 - 2 * u), x = x0 + dx * e, y = y0 + dy * e;
       if (u >= 1) return last();
       cx.setTransform(1, 0, 0, 1, 0, 0); cx.drawImage(back, 0, 0); cx.setTransform(dpr, 0, 0, dpr, 0, 0);
       route(x0, y0, x, y);
-      cx.save(); cx.translate(x, y + Math.sin(t / 90) * 4); if (dx < 0) cx.scale(-1, 1);
-      if (sleigh.complete && sleigh.naturalWidth) cx.drawImage(sleigh, -sw / 2, -sw * .3, sw, sw * .375);
-      cx.restore(); frame = requestAnimationFrame(go);
+      frame = requestAnimationFrame(go);
     };
     frame = requestAnimationFrame(go);
   };
@@ -285,18 +280,6 @@ function showMap(animate) {
 }
 addEventListener('resize', () => { if (G.phase === 'question' || G.phase === 'reveal') showMap(false); });
 
-function confetti() {
-  if (calm) return;
-  const c = $('confetti'), g = c.getContext('2d'); c.width = innerWidth; c.height = innerHeight;
-  const bits = Array.from({ length: 160 }, (_, i) => ({ x: Math.random() * c.width, y: -Math.random() * c.height, v: 2 + Math.random() * 3, a: Math.random() * 6, c: COLORS[i % COLORS.length], f: i % 4 ? '' : ['🎁', '🎄', '⭐', '🍬', '🔔'][i % 5] }));
-  const t0 = performance.now();
-  (function step(t) {
-    g.clearRect(0, 0, c.width, c.height);
-    if (t - t0 > 9000 || G.phase !== 'final') return;
-    for (const b of bits) { b.y += b.v; b.a += .06; g.save(); g.translate(b.x + Math.sin(b.a) * 12, b.y); g.rotate(b.a); if (b.f) { g.font = '34px serif'; g.fillText(b.f, -17, 12); } else { g.fillStyle = b.c; g.fillRect(-7, -4, 14, 8); } g.restore(); }
-    requestAnimationFrame(step);
-  })(t0);
-}
 
 // ---------- Mise en route ----------
 const url = new URL('j/?' + G.room, location.href.split(/[?#]/)[0]).href;
