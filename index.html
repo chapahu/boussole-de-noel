@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>La Boussole de Noël</title>
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="host">
+<main id="lobby" class="screen">
+  <section class="join">
+    <h1>La Boussole de Noël</h1>
+    <div id="qr" role="img" aria-label="QR code pour rejoindre la partie"></div>
+    <p class="scan">Scannez avec l’appareil photo du téléphone</p>
+    <p class="link">ou allez sur <b id="link"></b></p>
+    <p class="narrow"><a href="j/">Je joue sur ce téléphone</a></p>
+  </section>
+  <section class="side">
+    <h2 id="count">En attente des joueurs…</h2>
+    <ul id="players"></ul>
+    <ol class="rules">
+      <li>L’écran montre une ville de départ et une ville à trouver.</li>
+      <li>Sur le téléphone, tournez la flèche vers cette ville.</li>
+      <li>Écrivez la distance en kilomètres, puis validez. Vous avez 20 secondes.</li>
+    </ol>
+    <p class="hint">Repères : Paris – New York, 5&nbsp;800&nbsp;km. Le bout du monde, 20&nbsp;000&nbsp;km.</p>
+    <div class="go">
+      <label>Manches <select id="rounds"><option>5</option><option selected>8</option><option>10</option><option>15</option></select></label>
+      <button id="start" disabled>Commencer</button>
+    </div>
+  </section>
+</main>
+
+<main id="game" class="screen" hidden>
+  <div class="disc">
+    <canvas id="map" role="img" aria-label="Carte centrée sur la ville de départ"></canvas>
+    <span class="card n">N</span><span class="card e">E</span><span class="card s">S</span><span class="card o">O</span>
+  </div>
+  <section class="side">
+    <p id="round"></p>
+    <h2 id="question"></h2>
+    <div id="asking">
+      <p id="timer" role="timer"></p>
+      <p id="answered"></p>
+    </div>
+    <div id="results" hidden>
+      <p id="truth"></p>
+      <ol id="board"></ol>
+    </div>
+    <div class="go"><button id="next" hidden></button></div>
+  </section>
+</main>
+
+<main id="final" class="screen" hidden>
+  <section class="winner"><p id="wlabel"></p><h1 id="wname"></h1><p id="wpts"></p><button id="again">Rejouer</button></section>
+  <section class="side"><h2>Classement final</h2><ol id="fboard"></ol></section>
+</main>
+<canvas id="confetti" aria-hidden="true"></canvas>
+<p id="net" role="status" hidden>Connexion à Internet en cours…</p>
+<script src="lib/mqtt.min.js"></script>
+<script src="lib/d3-array.min.js"></script>
+<script src="lib/d3-geo.min.js"></script>
+<script src="lib/topojson-client.min.js"></script>
+<script src="lib/qrcode.js"></script>
+<script src="common.js"></script>
+<script src="cities.js"></script>
+<script src="host.js"></script>
+</body>
+</html>

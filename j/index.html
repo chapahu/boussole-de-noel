@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>La Boussole de Noël</title>
+<link rel="icon" href="../icon.svg">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body class="phone">
+<form id="join">
+  <h1>La Boussole de Noël</h1>
+  <label id="codebox">Code affiché sur l’écran<input id="code" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
+  <label>Votre prénom<input id="name" maxlength="14" autocomplete="off" spellcheck="false" required></label>
+  <button>Jouer</button>
+</form>
+<main id="play" hidden>
+  <header><p id="q"></p><p id="t" role="timer"></p></header>
+  <svg id="dial" viewBox="-160 -160 320 320" role="slider" tabindex="0" aria-label="Direction" aria-valuemin="0" aria-valuemax="359" aria-valuenow="0">
+    <circle r="156" class="rim"/><circle r="118" class="face"/><g id="ticks"></g>
+    <g class="pts"><text y="-128">N</text><text x="136">E</text><text y="138">S</text><text x="-136">O</text></g>
+    <g id="needle"><path d="M0-112 L26-54 H9 V62 H-9 V-54 H-26Z"/><circle r="15"/></g>
+  </svg>
+  <p id="dir">Nord, 0°</p>
+  <label class="km"><input id="km" inputmode="numeric" autocomplete="off" enterkeyhint="done" placeholder="Distance" aria-label="Distance en kilomètres"><span>km</span></label>
+  <button id="ok" type="button">Valider</button>
+</main>
+<main id="wait" hidden><p id="big"></p><p id="small"></p></main>
+<p id="net" role="status" hidden>Connexion en cours…</p>
+<script src="../lib/mqtt.min.js"></script>
+<script src="../common.js"></script>
+<script src="player.js"></script>
+</body>
+</html>
