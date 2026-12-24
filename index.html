@@ -5,15 +5,15 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>La Boussole de Noël</title>
 <link rel="icon" href="icon.svg">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body class="host">
 <main id="lobby" class="screen">
   <section class="join">
     <h1>La Boussole de Noël</h1>
     <div id="qr" role="img" aria-label="QR code pour rejoindre la partie"></div>
-    <p class="scan">Scannez avec l’appareil photo du téléphone</p>
-    <p class="link">ou allez sur <b id="link"></b></p>
+    <div class="tagline"><p class="scan">Scannez avec l’appareil photo du téléphone</p>
+    <p class="link">ou allez sur <b id="link"></b></p></div>
     <p class="narrow"><a href="j/">Je joue sur ce téléphone</a></p>
   </section>
   <section class="side">
@@ -27,7 +27,7 @@
     <p class="hint">Repères : Paris – New York, 5&nbsp;800&nbsp;km. Le bout du monde, 20&nbsp;000&nbsp;km.</p>
     <div class="go">
       <label>Manches <select id="rounds"><option>5</option><option selected>8</option><option>10</option><option>15</option></select></label>
-      <button id="start" disabled>Commencer</button>
+      <button id="start" class="snowy" disabled>Commencer</button>
     </div>
   </section>
 </main>
@@ -39,21 +39,21 @@
   </div>
   <section class="side">
     <p id="round"></p>
-    <h2 id="question"></h2>
+    <div id="question"></div>
     <div id="asking">
-      <p id="timer" role="timer"></p>
+      <p id="timer" class="ball" role="timer"></p>
       <p id="answered"></p>
     </div>
     <div id="results" hidden>
       <p id="truth"></p>
       <ol id="board"></ol>
     </div>
-    <div class="go"><button id="next" hidden></button></div>
+    <div class="go"><button id="next" class="snowy" hidden></button></div>
   </section>
 </main>
 
 <main id="final" class="screen" hidden>
-  <section class="winner"><p id="wlabel"></p><h1 id="wname"></h1><p id="wpts"></p><button id="again">Rejouer</button></section>
+  <section class="winner"><p id="wlabel"></p><svg class="hat" viewBox="0 0 120 80" aria-hidden="true"><path d="M16 62Q26 8 66 6q30 0 38 34-18-14-24-6 14 12 16 30z" fill="#e8323c"/><path d="M30 44Q42 16 66 14" stroke="#ff8b86" stroke-width="5" fill="none" stroke-linecap="round"/><rect x="6" y="56" width="98" height="20" rx="10" fill="#fff"/><circle cx="106" cy="42" r="11" fill="#fff"/></svg><h1 id="wname"></h1><p id="wpts"></p><button id="again" class="snowy">Rejouer</button></section>
   <section class="side"><h2>Classement final</h2><ol id="fboard"></ol></section>
 </main>
 <canvas id="confetti" aria-hidden="true"></canvas>
@@ -63,8 +63,9 @@
 <script src="lib/d3-geo.min.js"></script>
 <script src="lib/topojson-client.min.js"></script>
 <script src="lib/qrcode.js"></script>
-<script src="common.js"></script>
-<script src="cities.js"></script>
-<script src="host.js"></script>
+<script src="decor.js?v=2"></script>
+<script src="common.js?v=2"></script>
+<script src="cities.js?v=2"></script>
+<script src="host.js?v=2"></script>
 </body>
 </html>

@@ -1,5 +1,7 @@
 const EARTH = 6371, RAD = Math.PI / 180, START_KM = 800;
 const COLORS = ['#ff6b5e', '#ffc94d', '#6fd3ff', '#b6e86a', '#ff9de0', '#c5a6ff', '#ff9f45', '#5fe3c0', '#f4f1e6', '#8fb3ff', '#e0c08a', '#ff7fa5'];
+const FACES = ['🎅', '🦌', '⛄', '🎄', '🐧', '🍪', '🔔', '🧦', '🎁', '🦉', '🐻', '🍫', '🦊', '🍊', '🐑', '🕯️'];
+const sleigh = new Image(); sleigh.src = 'sleigh.svg';
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // ---------- État (conservé si on recharge la page) ----------
@@ -54,12 +56,14 @@ function broadcast() {
   lastStamp = Math.max(Date.now(), lastStamp + 1);
   const m = { s: lastStamp, gid: G.gid, phase: G.phase, n: G.n, total: G.total };
   if (G.phase === 'question' || G.phase === 'reveal') {
-    m.from = cur().from.name; m.to = cur().to.name;
+    const { from: a, to: b } = cur();
+    m.from = [a.name, a.country, a.flag]; m.to = [b.name, b.country, b.flag];
     m.left = Math.max(0, G.deadline - Date.now());
     m.got = Object.keys(cur().answers);
   }
   if (G.phase === 'reveal' || G.phase === 'final') m.res = Object.fromEntries(list().map(p => [p.id, [p.last, p.pts, p.rank]]));
   m.in = list().map(p => p.id);
+  m.av = Object.fromEntries(list().map(p => [p.id, p.av]));
   send(base + '/h', m);
 }
 function onPlayer(m) {
@@ -70,7 +74,7 @@ function onPlayer(m) {
   let p = G.players[m.id], changed = false;
   if (!p) {
     if (list().length >= 30) return;
-    p = G.players[m.id] = { id: m.id, name, pts: 0, last: 0, rank: 0, color: COLORS[list().length % COLORS.length] };
+    p = G.players[m.id] = { id: m.id, name, pts: 0, last: 0, rank: 0, color: COLORS[list().length % COLORS.length], av: FACES[list().length % FACES.length] };
     changed = true;
   } else if (p.name !== name) { p.name = name; changed = true; }
   const a = m.ans;
@@ -126,7 +130,7 @@ function show(id) { ['lobby', 'game', 'final'].forEach(s => { $(s).hidden = s !=
 function renderLobby() {
   const n = list().length;
   $('count').textContent = n ? plural(n, 'joueur') : 'En attente des joueurs…';
-  $('players').replaceChildren(...list().map(p => { const li = el('li', '', p.name); li.style.setProperty('--c', p.color); return li; }));
+  $('players').replaceChildren(...list().map(p => { const li = el('li', '', `${p.av} ${p.name}`); li.style.setProperty('--c', p.color); return li; }));
   $('start').disabled = !n;
 }
 function renderAnswered() {
@@ -134,7 +138,8 @@ function renderAnswered() {
 }
 function row(p, withGuess) {
   const li = el('li'); li.style.setProperty('--c', p.color);
-  li.append(el('span', 'rank', p.rank));
+  li.style.setProperty('--i', p.rank);
+  li.append(el('span', 'rank', p.rank), el('span', 'face', p.av));
   const who = el('span', 'who'); who.append(el('b', '', p.name));
   if (withGuess) {
     const a = cur().answers[p.id];
@@ -160,7 +165,8 @@ function render(animate) {
   show('game');
   const r = cur(), asking = G.phase === 'question';
   $('round').textContent = `Manche ${G.n + 1} sur ${G.total}`;
-  $('question').replaceChildren(`Vous êtes à ${r.from.name}. `.replace('à Le ', 'au ').replace('à La ', 'à La '), el('em', '', `Où est ${r.to.name}\u00a0?`), el('small', '', r.to.country));
+  $('question').replaceChildren(place('from', r.from.name, r.from.country, r.from.flag, ''), place('to', r.to.name, r.to.country, r.to.flag, ''));
+  $('question').classList.toggle('compact', !asking);
   $('asking').hidden = !asking; $('results').hidden = asking; $('next').hidden = asking;
   if (asking) renderAnswered();
   else {
@@ -181,7 +187,7 @@ async function loadMaps() {
   const get = async f => { const t = await (await fetch('lib/' + f)).json(); return { land: topojson.feature(t, t.objects.countries), lines: topojson.mesh(t, t.objects.countries, (a, b) => a !== b) }; };
   [fine, coarse] = await Promise.all([get('countries-50m.json'), get('countries-110m.json')]);
 }
-function draw(km, w, progress) {
+function draw(km, w, progress, truth = 1) {
   const r = cur(), size = cv.clientWidth;
   if (!fine || !size) return;
   const dpr = Math.min(devicePixelRatio || 1, 2);
@@ -192,11 +198,11 @@ function draw(km, w, progress) {
   const proj = d3.geoAzimuthalEquidistant().rotate([-r.from.lon, -r.from.lat]).scale(k).translate([c, c]).clipAngle(Math.min(179.9, km / EARTH / RAD * 1.05)).precision(.5);
   const path = d3.geoPath(proj, cx);
   cx.save(); cx.beginPath(); cx.arc(c, c, c, 0, 7); cx.clip();
-  cx.fillStyle = '#1c6f78'; cx.fillRect(0, 0, size, size);
-  cx.beginPath(); path(w.land); cx.fillStyle = '#eee9d6'; cx.fill();
-  if (home) { cx.beginPath(); path(home); cx.fillStyle = '#ffc94d'; cx.fill(); }
-  cx.beginPath(); path(w.lines); cx.strokeStyle = '#8c9a84'; cx.lineWidth = km < 2000 ? 1.5 : .7; cx.stroke();
-  if (km < 2000) { cx.beginPath(); path(w.land); cx.strokeStyle = '#3f7f80'; cx.lineWidth = 1; cx.stroke(); }
+  cx.fillStyle = '#1b6a86'; cx.fillRect(0, 0, size, size);
+  cx.beginPath(); path(w.land); cx.fillStyle = '#ffffff'; cx.fill();
+  if (home) { cx.beginPath(); path(home); cx.fillStyle = '#7fd69f'; cx.fill(); }
+  cx.beginPath(); path(w.lines); cx.strokeStyle = '#9db4c4'; cx.lineWidth = km < 2000 ? 1.5 : .7; cx.stroke();
+  if (km < 2000) { cx.beginPath(); path(w.land); cx.strokeStyle = '#5d9ab3'; cx.lineWidth = 1; cx.stroke(); }
   const at = (deg, d) => [c + k * d / EARTH * Math.sin(deg * RAD), c - k * d / EARTH * Math.cos(deg * RAD)];
   const fs = Math.max(15, size / 38);
   const tag = (x, y, text, bg, fg, big) => {
@@ -210,7 +216,7 @@ function draw(km, w, progress) {
   };
   const dot = (x, y, rad, col) => { cx.beginPath(); cx.arc(x, y, rad, 0, 7); cx.fillStyle = col; cx.fill(); cx.lineWidth = 3; cx.strokeStyle = '#0d2b2a'; cx.stroke(); };
   if (progress != null) {
-    if (progress === 1) {
+    if (progress === 1 && truth) {
       const [x, y] = at(r.deg, r.km);
       cx.setLineDash([10, 8]); cx.beginPath(); cx.moveTo(c, c); cx.lineTo(x, y); cx.strokeStyle = '#c42b22'; cx.lineWidth = 5; cx.stroke(); cx.setLineDash([]);
     }
@@ -219,15 +225,18 @@ function draw(km, w, progress) {
       const [x, y] = at(a.deg, a.km * progress);
       cx.beginPath(); cx.moveTo(c, c); cx.lineTo(x, y); cx.strokeStyle = '#0d2b2a'; cx.lineWidth = 6; cx.stroke(); cx.strokeStyle = p.color; cx.lineWidth = 3; cx.stroke();
       dot(x, y, 7, p.color);
-      if (progress === 1) tag(x, y - fs * 1.3, p.name, '#0d2b2a', p.color);
+      if (progress === 1) {
+        const [tx, ty] = at(r.deg, r.km), near = truth && y > ty && y - ty < fs * 4 && Math.abs(x - tx) < fs * 9;
+        tag(x, near ? Math.max(y + fs * 1.4, ty + fs * 3.7) : y - fs * 1.3, `${p.av} ${p.name}`, '#0d2b2a', p.color);
+      }
     }
-    if (progress === 1) {
+    if (progress === 1 && truth) {
       const [x, y] = at(r.deg, r.km);
-      dot(x, y, 12, '#e2483d'); tag(x, y + fs * 1.9, r.to.name, '#c42b22', '#fff', true);
+      dot(x, y, 13, '#ffd76a'); tag(x, y + fs * 1.9, `Arrivée : ${r.to.name}`, '#ffd76a', '#3d0610', true);
     }
   }
-  dot(c, c, progress == null ? 12 : 8, '#e2483d');
-  if (progress == null) tag(c, c + fs * 2.2, `${r.from.name}, ${r.from.country}`, '#0d2b2a', '#fff', true);
+  dot(c, c, progress == null ? 14 : 9, '#17704a');
+  if (progress == null) tag(c, c + fs * 2.2, `Départ : ${r.from.name}`, '#17704a', '#fff', true);
   cx.restore();
 }
 function showMap(animate) {
@@ -240,10 +249,27 @@ function showMap(animate) {
   viewKm = Math.min(20015, Math.max(START_KM, far * 1.18));
   const end = viewKm, last = () => draw(end, end < 5000 ? fine : coarse, 1);
   if (!animate || calm) return last();
+  // Le traîneau du Père Noël apporte la bonne réponse.
+  const fly = () => {
+    draw(end, end < 5000 ? fine : coarse, 1, 0);
+    const back = document.createElement('canvas'); back.width = cv.width; back.height = cv.height; back.getContext('2d').drawImage(cv, 0, 0);
+    const size = cv.clientWidth, c = size / 2, d = c * r.km / end, dx = Math.sin(r.deg * RAD) * d, dy = -Math.cos(r.deg * RAD) * d, w = size * .27, s0 = performance.now();
+    const go = t => {
+      const u = Math.min(1, Math.max(0, (t - s0) / 1900)), e = u * u * (3 - 2 * u), x = c + dx * e, y = c + dy * e;
+      if (u >= 1) return last();
+      const dpr = cv.width / size;
+      cx.setTransform(1, 0, 0, 1, 0, 0); cx.clearRect(0, 0, cv.width, cv.height); cx.drawImage(back, 0, 0); cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      cx.setLineDash([10, 8]); cx.beginPath(); cx.moveTo(c, c); cx.lineTo(x, y); cx.strokeStyle = '#c42b22'; cx.lineWidth = 5; cx.stroke(); cx.setLineDash([]);
+      cx.save(); cx.translate(x, y + Math.sin(t / 90) * 4); if (dx < 0) cx.scale(-1, 1);
+      if (sleigh.complete && sleigh.naturalWidth) cx.drawImage(sleigh, -w / 2, -w * .3, w, w * .375);
+      cx.restore(); frame = requestAnimationFrame(go);
+    };
+    frame = requestAnimationFrame(go);
+  };
   const t0 = performance.now(), ZOOM = 1500, FLY = 1300;
   const step = t => {
     const z = Math.min(1, (t - t0) / ZOOM), e = z * z * (3 - 2 * z), f = Math.min(1, Math.max(0, (t - t0 - ZOOM) / FLY));
-    if (f >= 1) return last();
+    if (f >= 1) return fly();
     draw(START_KM * (end / START_KM) ** e, coarse, z < 1 ? 0 : 1 - (1 - f) ** 3 * .999 - .001);
     frame = requestAnimationFrame(step);
   };
@@ -254,12 +280,12 @@ addEventListener('resize', () => { if (G.phase === 'question' || G.phase === 're
 function confetti() {
   if (calm) return;
   const c = $('confetti'), g = c.getContext('2d'); c.width = innerWidth; c.height = innerHeight;
-  const bits = Array.from({ length: 160 }, (_, i) => ({ x: Math.random() * c.width, y: -Math.random() * c.height, v: 2 + Math.random() * 3, a: Math.random() * 6, c: COLORS[i % COLORS.length] }));
+  const bits = Array.from({ length: 160 }, (_, i) => ({ x: Math.random() * c.width, y: -Math.random() * c.height, v: 2 + Math.random() * 3, a: Math.random() * 6, c: COLORS[i % COLORS.length], f: i % 4 ? '' : ['🎁', '🎄', '⭐', '🍬', '🔔'][i % 5] }));
   const t0 = performance.now();
   (function step(t) {
     g.clearRect(0, 0, c.width, c.height);
     if (t - t0 > 9000 || G.phase !== 'final') return;
-    for (const b of bits) { b.y += b.v; b.a += .06; g.save(); g.translate(b.x + Math.sin(b.a) * 12, b.y); g.rotate(b.a); g.fillStyle = b.c; g.fillRect(-5, -3, 10, 6); g.restore(); }
+    for (const b of bits) { b.y += b.v; b.a += .06; g.save(); g.translate(b.x + Math.sin(b.a) * 12, b.y); g.rotate(b.a); if (b.f) { g.font = '34px serif'; g.fillText(b.f, -17, 12); } else { g.fillStyle = b.c; g.fillRect(-7, -4, 14, 8); } g.restore(); }
     requestAnimationFrame(step);
   })(t0);
 }

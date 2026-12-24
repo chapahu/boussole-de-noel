@@ -1,3 +1,4 @@
+const FLAGS = {"France":"fr", "Royaume-Uni":"gb", "Espagne":"es", "Portugal":"pt", "Italie":"it", "Allemagne":"de", "Pays-Bas":"nl", "Belgique":"be", "Autriche":"at", "République tchèque":"cz", "Hongrie":"hu", "Pologne":"pl", "Grèce":"gr", "Turquie":"tr", "Russie":"ru", "Ukraine":"ua", "Suède":"se", "Norvège":"no", "Danemark":"dk", "Finlande":"fi", "Islande":"is", "Irlande":"ie", "Maroc":"ma", "Algérie":"dz", "Tunisie":"tn", "Égypte":"eg", "Sénégal":"sn", "Côte d’Ivoire":"ci", "Kenya":"ke", "Afrique du Sud":"za", "Madagascar":"mg", "Émirats arabes unis":"ae", "Iran":"ir", "Inde":"in", "Népal":"np", "Thaïlande":"th", "Viêt Nam":"vn", "Singapour":"sg", "Indonésie":"id", "Philippines":"ph", "Chine":"cn", "Taïwan":"tw", "Corée du Sud":"kr", "Japon":"jp", "Australie":"au", "Nouvelle-Zélande":"nz", "États-Unis":"us", "Canada":"ca", "Mexique":"mx", "Cuba":"cu", "Colombie":"co", "Pérou":"pe", "Brésil":"br", "Argentine":"ar", "Chili":"cl"};
 // nom, pays, latitude, longitude
 const CITIES = [
 ['Paris','France',48.857,2.352],['Londres','Royaume-Uni',51.507,-0.128],['Madrid','Espagne',40.417,-3.704],['Barcelone','Espagne',41.385,2.173],
@@ -17,4 +18,4 @@ const CITIES = [
 ['Miami','États-Unis',25.762,-80.192],['Chicago','États-Unis',41.878,-87.63],['Montréal','Canada',45.502,-73.567],['Vancouver','Canada',49.283,-123.121],
 ['Mexico','Mexique',19.433,-99.133],['La Havane','Cuba',23.114,-82.367],['Bogota','Colombie',4.711,-74.072],['Lima','Pérou',-12.046,-77.043],
 ['Rio de Janeiro','Brésil',-22.907,-43.173],['Buenos Aires','Argentine',-34.604,-58.382],['Santiago','Chili',-33.449,-70.669],
-].map(([name, country, lat, lon]) => ({ name, country, lat, lon }));
+].map(([name, country, lat, lon]) => ({ name, country, lat, lon, flag: FLAGS[country] || "" }));

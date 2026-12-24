@@ -31,3 +31,12 @@ function keepAwake() {
   ask();
   document.addEventListener('visibilitychange', ask);
 }
+
+// Panneau « Départ » (vert) ou « Arrivée » (doré), identique sur l'ordinateur et les téléphones.
+function place(kind, name, country, flag, root) {
+  const box = document.createElement('div'); box.className = 'place ' + kind;
+  const add = (tag, text, cls) => { const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; box.append(e); return e; };
+  if (/^[a-z]{2}$/.test(flag)) { const i = document.createElement('img'); i.src = root + 'lib/flags/' + flag + '.svg'; i.alt = ''; box.append(i); }
+  add('span', kind === 'from' ? 'Départ' : 'Arrivée', 'kind'); add('b', name, name.split(' ').some(w => w.length > 9) ? 'long' : ''); add('small', country);
+  return box;
+}
