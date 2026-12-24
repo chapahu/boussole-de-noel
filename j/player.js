@@ -74,8 +74,7 @@ const km = () => typed ? Number(typed) : null;
 function setDeg(d) {
   deg = (Math.round(d) + 360) % 360;
   $('needle').setAttribute('transform', `rotate(${deg})`);
-  $('dir').textContent = `${dirName(deg)}, ${deg}°`;
-  $('dial').setAttribute('aria-valuenow', deg); $('dial').setAttribute('aria-valuetext', $('dir').textContent);
+  $('dial').setAttribute('aria-valuenow', deg); $('dial').setAttribute('aria-valuetext', `${dirName(deg)}, ${deg}°`);
 }
 const dial = $('dial');
 function point(e) { const b = dial.getBoundingClientRect(); touched = true; setDeg(Math.atan2(e.clientX - b.left - b.width / 2, b.top + b.height / 2 - e.clientY) * 180 / Math.PI); }

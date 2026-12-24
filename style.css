@@ -2,7 +2,7 @@
 :root{--panel:#6f1220;--deep:#3d0610;--line:#93394a;--ink:#fffaf0;--soft:#ffd5cb;--gold:#f2cf7e;--green:#17704a;}
 *{box-sizing:border-box;margin:0}
 [hidden]{display:none!important}
-html{background:#8f1a2b;color:var(--ink);font-family:Bricolage,system-ui,sans-serif;-webkit-text-size-adjust:100%}
+html{color-scheme:only light;background:#8f1a2b;color:var(--ink);font-family:Bricolage,system-ui,sans-serif;-webkit-text-size-adjust:100%}
 h1{text-wrap:balance;line-height:1.05;letter-spacing:-.02em;font-weight:800}
 h2{text-wrap:balance;line-height:1.05;letter-spacing:-.02em}
 ul,ol{list-style:none;padding:0}
@@ -92,13 +92,14 @@ select{background:var(--deep);border:2px solid var(--line);border-radius:12px;pa
 #dial{flex:1 1 0;width:100%;min-height:150px;touch-action:none;cursor:pointer;user-select:none;-webkit-user-select:none}
 #dial:focus-visible{outline:0}#dial:focus-visible .glass{stroke:var(--gold);stroke-width:5}
 #dial .pts text{font:800 27px Bricolage,sans-serif;fill:#6f1220;text-anchor:middle;dominant-baseline:central}
-.read{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}
-.read p{background:#fff;color:var(--deep);border-radius:14px;padding:7px 6px;text-align:center;font-weight:800;font-size:21px;white-space:nowrap}
+.read{width:100%}
+.read p{background:#fff;color:var(--deep);border-radius:14px;padding:7px 6px;text-align:center;font-weight:800;font-size:25px;white-space:nowrap}
 .read .empty{color:#80535a}
 .shake{animation:shake .4s}
 @keyframes shake{25%{transform:translateX(-8px)}50%{transform:translateX(8px)}75%{transform:translateX(-5px)}}
 #pad{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(5px,1dvh,9px);width:100%}
 #pad button{font-size:27px;line-height:1;padding:0;height:clamp(36px,6.3dvh,58px);border-radius:14px;background:#fff;color:var(--panel)}
+#pad [data-k="0"]{grid-column:2}
 #pad button:active{background:var(--gold)}
 #ok{margin-top:4px;padding:clamp(9px,1.6dvh,15px) 16px}
 #wait{align-self:center;text-align:center;padding-bottom:9vh}
@@ -106,3 +107,5 @@ select{background:var(--deep);border:2px solid var(--line);border-radius:12px;pa
 #small{font-size:24px;line-height:1.35;font-weight:600;text-wrap:balance}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 #question.compact .place b.long{font-size:1.55em}
+#dial:focus,#dial:focus-visible{outline:0}
+#dial:focus-visible .glass{stroke:#17704a;stroke-width:4}
