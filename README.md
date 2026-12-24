@@ -1,9 +1,12 @@
-# La Boussole de Noël
+# Les jeux de Noël
 
-Un jeu de géographie en famille. L'ordinateur affiche une ville de départ sur une carte et une ville à trouver.
-Sur son téléphone, chacun tourne la boussole, tape la distance sur le pavé numérique et valide en 45 secondes.
+Trois jeux en famille : l'ordinateur affiche le jeu, chacun répond sur son téléphone.
 
-- Direction exacte : 500 points. Distance exacte : 500 points.
-- L'ordinateur ouvre `index.html`, les téléphones scannent le QR code affiché.
-- Les prénoms et les réponses passent par des relais MQTT publics : n'utilisez que des prénoms ou des surnoms.
-- La liste des villes est dans `cities.js`, la durée d'une manche dans `common.js`.
+- **La Boussole de Noël** : direction et distance entre deux villes (`jeux/boussole.js`, villes dans `cities.js`).
+- **Le Juste Prix de Noël** : deviner un prix (`jeux/prix.js`).
+- **Plus ou Moins** : comparer deux choses (`jeux/plusmoins.js`).
+
+Ouvrir `index.html` sur l'ordinateur, choisir un jeu, puis scanner le QR code. Les téléphones suivent ensuite le jeu choisi.
+Le moteur commun est dans `host.js`, la page des téléphones dans `j/`.
+
+Les prénoms et les réponses passent par des relais MQTT publics : n'utilisez que des prénoms ou des surnoms.

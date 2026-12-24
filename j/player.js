@@ -35,7 +35,9 @@ function render() {
     if (k !== key) {
       key = k; ans = null; touched = false; setDeg(0); setKm('');
       deadline = Date.now() + S.left;
-      $('q').replaceChildren(place('from', ...S.from, '../'), place('to', ...S.to, '../'));
+      $('play').dataset.game = S.game;
+      if (S.game === 'boussole') $('q').replaceChildren(place('from', ...S.q.from, '../'), place('to', ...S.q.to, '../'));
+      else { const b = document.createElement('b'); b.textContent = S.game === 'prix' ? S.q.name : S.q.text; $('q').replaceChildren(b); }
       scrollTo(0, 0);
     }
     deadline = Math.min(deadline, Date.now() + S.left);
@@ -45,7 +47,8 @@ function render() {
     $('wait').hidden = true; $('play').hidden = false;
     return;
   }
-  if (S.phase === 'lobby') return message(`Bienvenue ${me.name}\u00a0!`, S.in.includes(me.id) ? 'La partie va bientôt commencer.' : 'Connexion…');
+  if (S.phase === 'home') return message(`Bienvenue ${me.name}\u00a0!`, S.in.includes(me.id) ? 'Le prochain jeu va s’ouvrir ici tout seul.' : 'Connexion…');
+  if (S.phase === 'lobby') return message(S.title, S.in.includes(me.id) ? 'La partie va bientôt commencer.' : 'Connexion…');
   const r = S.res?.[me.id];
   if (!r) return message('Bienvenue !', 'Vous jouez dès la prochaine manche.');
   const spot = `Place ${r[2]} sur ${S.in.length}`;
@@ -61,11 +64,11 @@ function tick() {
   if (S?.phase === 'question' && !$('play').hidden) {
     const sec = Math.max(0, Math.ceil((deadline - now) / 1000));
     $('t').textContent = sec; $('t').classList.toggle('hurry', sec <= 5);
-    if (now >= deadline) { if (touched || km() != null) submit(); else message('Temps écoulé', 'Regardez l’écran.'); }
+    if (now >= deadline) { if (S.game !== 'plusmoins' && (touched || km() != null)) submit(); else message('Temps écoulé', 'Regardez l’écran.'); }
   }
 }
-function submit() {
-  ans = { gid: S.gid, n: S.n, deg, km: km() };
+function submit(v) {
+  ans = { gid: S.gid, n: S.n, ...(S.game === 'boussole' ? { deg, km: km() } : { v: v ?? km() }) };
   message('Envoi…', ''); navigator.vibrate?.(60); hello(); lastHello = Date.now();
 }
 const km = () => typed ? Number(typed) : null;
@@ -84,14 +87,15 @@ dial.onkeydown = e => { const s = { ArrowRight: 5, ArrowUp: 5, ArrowLeft: -5, Ar
 
 // ---------- Pavé numérique ----------
 function setKm(s) {
-  typed = s.replace(/^0+/, '').slice(0, 5);
-  if (Number(typed) > 20000) typed = '20000';
-  $('km').textContent = typed ? fmt(typed) + '\u00a0km' : '?\u00a0km';
+  typed = s.replace(/^0+/, '').slice(0, S?.game === 'prix' ? 6 : 5);
+  if (S?.game !== 'prix' && Number(typed) > 20000) typed = '20000';
+  $('km').textContent = `${typed ? fmt(typed) : '?'} ${S?.game === 'prix' ? S.q.unit : 'km'}`;
   $('km').classList.toggle('empty', !typed);
 }
 function press(k) { setKm(k === 'x' ? typed.slice(0, -1) : typed + k); navigator.vibrate?.(12); }
 $('pad').onclick = e => { const k = e.target.dataset?.k; if (k) press(k); };
-addEventListener('keydown', e => { if ($('play').hidden) return; if (/^\d$/.test(e.key)) press(e.key); else if (e.key === 'Backspace') press('x'); });
+addEventListener('keydown', e => { if ($('play').hidden || S.game === 'plusmoins') return; if (/^\d$/.test(e.key)) press(e.key); else if (e.key === 'Backspace') press('x'); });
+$('choice').onclick = e => { const v = e.target.dataset?.v; if (v) submit(v); };
 $('ok').onclick = () => {
   if (km() == null) { $('km').textContent = 'Combien\u00a0?'; $('km').classList.remove('shake'); void $('km').offsetWidth; $('km').classList.add('shake'); return; }
   submit();

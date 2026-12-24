@@ -109,3 +109,44 @@ select{background:var(--deep);border:2px solid var(--line);border-radius:12px;pa
 #question.compact .place b.long{font-size:1.55em}
 #dial:focus,#dial:focus-visible{outline:0}
 #dial:focus-visible .glass{stroke:#17704a;stroke-width:4}
+
+/* Accueil et bouton Quitter */
+#home{min-height:100vh;display:grid;align-content:center;justify-items:center;gap:5vh;padding:6vh 5vw;text-align:center}
+#home h1{font-size:clamp(40px,6vw,120px)}
+#games{display:grid;grid-template-columns:repeat(3,1fr);gap:2vw;width:100%;max-width:1700px}
+#games button{display:grid;gap:.7em;align-content:center;min-height:34vh;padding:1.4em 1.2em;border-radius:24px}
+#games button:nth-child(2){background:var(--gold);color:var(--deep)}#games button:nth-child(2):hover{background:#f7dc9a}
+#games button:nth-child(3){background:var(--ink);color:var(--panel)}#games button:nth-child(3):hover{background:#fff}
+#games b{font-size:1.85em;line-height:1.1;text-wrap:balance}#games span{font-size:1.1em;font-weight:600;text-wrap:balance}
+#hcount{color:var(--soft);font-size:1.15em}
+#quit{position:fixed;top:14px;right:18px;z-index:5;background:var(--deep);font-size:.9em;padding:.5em 1.1em;border-radius:12px}
+#quit:hover{background:var(--line)}
+
+/* Le Juste Prix */
+#pic{display:none;place-items:center;font-size:min(26vw,48vh);line-height:1.2;aspect-ratio:1;width:min(76vh,46vw);margin:auto;background:var(--ink);border-radius:24px}
+#game[data-game=prix] #pic{display:grid}#game:not([data-game=boussole]) .disc{display:none}
+#question .info{font-size:1.25em;font-weight:600;color:var(--soft)}
+#question .unit{justify-self:start;background:var(--gold);color:var(--deep);font-weight:800;font-size:1.2em;padding:.3em .8em;border-radius:12px}
+#game:not([data-game=boussole]) #question{gap:.7em}
+#game:not([data-game=boussole]) #truth{font-size:1.9em;color:var(--gold)}
+
+/* Plus ou Moins */
+#duel{display:none;gap:3vh}
+#game[data-game=plusmoins] #duel{display:grid}
+.duo{display:grid;gap:.5em;align-content:center;justify-items:center;text-align:center;min-height:33vh;padding:1em;border-radius:24px}
+.duo b{font-size:clamp(28px,3.1vw,64px);line-height:1.1;text-wrap:balance}.duo span{font-size:clamp(24px,2.4vw,48px);font-weight:700}
+.known{background:var(--green)}.guess{background:var(--gold);color:var(--deep)}
+@media(max-width:760px){#games{grid-template-columns:1fr}#games button{min-height:0}#pic{width:80vw;font-size:44vw}}
+
+/* Téléphone : une présentation par jeu */
+#choice{display:none}
+#play:not([data-game=boussole]) #dial{display:none}
+#play:not([data-game=boussole]) #q{display:block}
+#play:not([data-game=boussole]) #q b{font-size:25px;line-height:1.2}
+#play[data-game=prix]{justify-content:space-between}
+#play[data-game=prix] #pad button{height:clamp(48px,9.5dvh,78px);font-size:32px}
+#play[data-game=prix] #km{font-size:28px;padding:12px 6px}
+#play[data-game=plusmoins] :is(.read,#pad){display:none}#play[data-game=plusmoins] #ok{display:none}
+#play[data-game=plusmoins] #choice{display:grid;gap:14px;flex:1;width:100%;min-height:0;margin-top:8px}
+#choice button{font-size:48px}#choice button+button{background:var(--gold);color:var(--deep)}
+#final .go button{font-size:1.1em;white-space:nowrap}

@@ -6,14 +6,22 @@
 <meta name="theme-color" content="#8f1a2b">
 <meta name="darkreader-lock">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>La Boussole de Noël</title>
+<title>Les jeux de Noël</title>
 <link rel="icon" href="icon.svg">
-<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="style.css?v=9">
 </head>
 <body class="host">
-<main id="lobby" class="screen">
+<button id="quit" type="button" hidden>Quitter</button>
+<main id="home" hidden>
+  <h1>Les jeux de Noël</h1>
+  <div id="games"></div>
+  <p id="hcount"></p>
+  <p class="narrow"><a href="j/">Je joue sur ce téléphone</a></p>
+</main>
+
+<main id="lobby" class="screen" hidden>
   <section class="join">
-    <h1>La Boussole de Noël</h1>
+    <h1 id="gtitle"></h1>
     <div id="qr" role="img" aria-label="QR code pour rejoindre la partie"></div>
     <div class="tagline"><p class="scan">Scannez avec l’appareil photo du téléphone</p>
     <p class="link">ou allez sur <b id="link"></b></p></div>
@@ -22,12 +30,8 @@
   <section class="side">
     <h2 id="count">En attente des joueurs…</h2>
     <ul id="players"></ul>
-    <ol class="rules">
-      <li>L’écran montre une ville de départ et une ville à trouver.</li>
-      <li>Sur le téléphone, tournez la flèche vers cette ville.</li>
-      <li>Écrivez la distance en kilomètres, puis validez. Vous avez 45 secondes.</li>
-    </ol>
-    <p class="hint">Repères : Paris – New York, 5&nbsp;800&nbsp;km. Le bout du monde, 20&nbsp;000&nbsp;km.</p>
+    <ol class="rules" id="rules"></ol>
+    <p class="hint" id="hint"></p>
     <div class="go">
       <label>Manches <select id="rounds"><option>5</option><option selected>8</option><option>10</option><option>15</option></select></label>
       <button id="start" disabled>Commencer</button>
@@ -36,6 +40,8 @@
 </main>
 
 <main id="game" class="screen" hidden>
+  <div id="pic" aria-hidden="true"></div>
+  <div id="duel"></div>
   <div class="disc">
     <canvas id="map" role="img" aria-label="Carte centrée sur la ville de départ"></canvas>
     <span class="card n">N</span><span class="card e">E</span><span class="card s">S</span><span class="card o">O</span>
@@ -56,7 +62,7 @@
 </main>
 
 <main id="final" class="screen" hidden>
-  <section class="winner"><p id="wlabel"></p><h1 id="wname"></h1><p id="wpts"></p><button id="again">Rejouer</button></section>
+  <section class="winner"><p id="wlabel"></p><h1 id="wname"></h1><p id="wpts"></p><div class="go"><button id="again">Rejouer</button><button id="other">Autre jeu</button></div></section>
   <section class="side"><h2>Classement final</h2><ol id="fboard"></ol></section>
 </main>
 <p id="net" role="status" hidden>Connexion à Internet en cours…</p>
@@ -65,9 +71,13 @@
 <script src="lib/d3-geo.min.js"></script>
 <script src="lib/topojson-client.min.js"></script>
 <script src="lib/qrcode.js"></script>
-<script src="decor.js?v=8"></script>
-<script src="common.js?v=8"></script>
-<script src="cities.js?v=8"></script>
-<script src="host.js?v=8"></script>
+<script src="decor.js?v=9"></script>
+<script src="common.js?v=9"></script>
+<script>const GAMES = {};</script>
+<script src="cities.js?v=9"></script>
+<script src="jeux/boussole.js?v=9"></script>
+<script src="jeux/prix.js?v=9"></script>
+<script src="jeux/plusmoins.js?v=9"></script>
+<script src="host.js?v=9"></script>
 </body>
 </html>
