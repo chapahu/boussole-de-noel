@@ -40,10 +40,10 @@ GAMES.prix = {
   title: 'Le Juste Prix de Noël', tagline: 'Devinez le prix, au plus près', seconds: 45,
   rules: ['L’écran montre une photo.', 'Sur le téléphone, tapez le prix, puis validez.', 'Plus vous êtes proche, plus vous gagnez de points.'],
   hint: 'Regardez bien l’année et la monnaie : euros, francs ou dollars.',
+  // Les photos se chargent pendant que les règles sont affichées.
+  prepare() { PRICES.forEach(p => { new Image().src = 'jeux/photos/' + p[0]; }); },
   makeRounds(n) {
-    const got = pick('prix', PRICES, n);
-    got.forEach(p => { new Image().src = 'jeux/photos/' + p[0]; }); // chargées d'avance
-    return got.map(([pic, name, info, price, unit, about]) => ({ pic, name, info, price, unit, label: `${about ? about + ' ' : ''}${money(price, unit)} ${unit}` }));
+    return pick('prix', PRICES, n).map(([pic, name, info, price, unit, about]) => ({ pic, name, info, price, unit, label: `${about ? about + ' ' : ''}${money(price, unit)} ${unit}` }));
   },
   phone: r => ({ name: r.name, unit: r.unit }),
   clean: a => { const v = Number(a.v); return a.v != null && Number.isFinite(v) && v >= 0 ? { v: Math.round(Math.min(v, 999999.99) * 100) / 100 } : null; },

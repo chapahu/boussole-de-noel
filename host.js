@@ -83,7 +83,7 @@ function next() {
   if (G.n + 1 < G.total) { G.n++; ask(); } else { G.phase = 'final'; save(); broadcast(); render(); }
 }
 // Un jeu choisi ici s'ouvre tout seul sur les téléphones déjà connectés.
-function choose(id) { G.game = id; toLobby(); }
+function choose(id) { G.game = id; rules().prepare?.(); toLobby(); }
 function toLobby() { G.phase = 'lobby'; G.gid = rid(6); prune(); save(); broadcast(); render(); }
 function goHome() { G.phase = 'home'; G.game = ''; G.gid = rid(6); G.rounds = []; prune(); save(); broadcast(); render(); }
 function prune() { G.players = Object.fromEntries(list().filter(p => Date.now() - (seen[p.id] || 0) < 20000 || Date.now() - booted < 20000).map(p => [p.id, p])); }
